@@ -1,0 +1,107 @@
+[
+  {
+    "timestamp": "2025-12-26T16:31:06.894Z",
+    "level": "INFO",
+    "message": "Starting scrape operation",
+    "query": "machine learning",
+    "maxPages": 1
+  },
+  {
+    "timestamp": "2025-12-26T16:31:06.894Z",
+    "level": "INFO",
+    "message": "Initializing Playwright browser",
+    "headless": true,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:07.426Z",
+    "level": "INFO",
+    "message": "Browser initialized successfully"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:07.426Z",
+    "level": "INFO",
+    "message": "Loading OPAC base URL",
+    "url": "https://opac.univalle.edu.co/cgi-olib/"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:15.343Z",
+    "level": "INFO",
+    "message": "Base URL loaded",
+    "duration_ms": 7917
+  },
+  {
+    "timestamp": "2025-12-26T16:31:15.401Z",
+    "level": "INFO",
+    "message": "Search input field found and ready"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:15.419Z",
+    "level": "INFO",
+    "message": "OPAC page fully loaded and ready for search"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:16.420Z",
+    "level": "INFO",
+    "message": "Performing search",
+    "query": "machine learning"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:16.438Z",
+    "level": "INFO",
+    "message": "Search input filled successfully",
+    "query": "machine learning"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:16.994Z",
+    "level": "INFO",
+    "message": "Search button clicked"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:16.994Z",
+    "level": "INFO",
+    "message": "Waiting for search results"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:20.006Z",
+    "level": "INFO",
+    "message": "Search results found",
+    "selector": "td.hitlist_ticol"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:20.007Z",
+    "level": "INFO",
+    "message": "Extracting results from page"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:20.048Z",
+    "level": "DEBUG",
+    "message": "Saved search result HTML for debugging",
+    "path": "/data/search_result.html"
+  },
+  {
+    "timestamp": "2025-12-26T16:31:20.057Z",
+    "level": "DEBUG",
+    "message": "Extracted raw results",
+    "count": 10
+  },
+  {
+    "timestamp": "2025-12-26T16:31:20.057Z",
+    "level": "INFO",
+    "message": "Results extracted",
+    "count": 10
+  },
+  {
+    "timestamp": "2025-12-26T16:31:20.057Z",
+    "level": "INFO",
+    "message": "Scrape completed",
+    "pages": 1,
+    "results": 10,
+    "duration_ms": 13163
+  },
+  {
+    "timestamp": "2025-12-26T16:31:20.090Z",
+    "level": "INFO",
+    "message": "Browser closed"
+  }
+]

@@ -1,0 +1,206 @@
+👋 BIENVENIDO AL PROYECTO OPAC UNIVALLE SCRAPER
+
+═══════════════════════════════════════════════════════════════════════════
+
+Este carpeta contiene un servicio completamente funcional de scraping
+para el OPAC de la Universidad del Valle, empaquetado en Docker.
+
+⚠️ SI TIENES ERROR DE DOCKER AL CONSTRUIR:
+   → Lee DOCKER_TROUBLESHOOTING.md (soluciones incluidas)
+   → O intenta: docker system prune -a && docker build -t opac-univalle-scraper .
+   → O usa versión Alpine: docker build -f Dockerfile.alpine -t opac-univalle-scraper:alpine .
+
+✨ COMIENZA AQUÍ:
+
+  1. Lee START_HERE.txt o QUICK_START.md (5 minutos)
+  2. Ejecuta: docker build -t opac-univalle-scraper .
+     (Si error → ve DOCKER_TROUBLESHOOTING.md)
+  3. Ejecuta: docker run --rm -e SEARCH_QUERY="calculo" -v ./data:/data opac-univalle-scraper
+  4. Ve resultados: cat ./data/results.json | jq '.'
+
+═══════════════════════════════════════════════════════════════════════════
+
+📚 ARCHIVOS PRINCIPALES:
+
+📖 DOCUMENTACIÓN
+  • START_HERE.txt                    ← Punto de entrada principal
+  • QUICK_START.md                    ← Guía de 5 minutos (ACTUALIZADA)
+  • DOCKER_TROUBLESHOOTING.md         ← ⚠️ SI HAY ERRORES DOCKER
+  • README.md                         ← Documentación completa
+  • INDEX.md                          ← Índice de referencias
+
+💻 CÓDIGO Y DOCKER
+  • scraper.js                        ← Script principal
+  • package.json                      ← Dependencias
+  • Dockerfile                        ← Imagen Docker (CORREGIDO)
+  • Dockerfile.alpine                 ← Alternativa más ligera
+  • docker-compose.yml                ← Docker Compose
+
+🛠️ SCRIPTS
+  • build-and-run-fixed.ps1           ← Windows mejorado
+  • build-and-run-fixed.sh            ← Linux/Mac mejorado
+  • Versiones originales también disponibles
+
+═══════════════════════════════════════════════════════════════════════════
+
+🚀 QUICK START (30 segundos):
+
+OPCIÓN 1: Docker estándar (recomendado)
+$ docker build -t opac-univalle-scraper .
+$ docker run --rm -e SEARCH_QUERY="calculo" -v ./data:/data opac-univalle-scraper
+
+OPCIÓN 2: Docker Alpine (si tienes error arriba)
+$ docker build -f Dockerfile.alpine -t opac-univalle-scraper:alpine .
+$ docker run --rm -e SEARCH_QUERY="calculo" -v ./data:/data opac-univalle-scraper:alpine
+
+OPCIÓN 3: Script de Windows (más inteligente)
+$ .\build-and-run-fixed.ps1 "calculo"
+
+Ver resultados:
+$ cat ./data/results.json | jq '.'
+
+═══════════════════════════════════════════════════════════════════════════
+
+📋 CONTENIDO DEL PROYECTO:
+
+27 ARCHIVOS INCLUIDOS (actualizado con fixes):
+
+DOCUMENTACIÓN (11):
+  ├─ 0-LEE-PRIMERO.txt                ← Este archivo
+  ├─ START_HERE.txt                   ← Resumen ejecutivo
+  ├─ QUICK_START.md                   ← Guía de 5 minutos (ACTUALIZADA)
+  ├─ DOCKER_TROUBLESHOOTING.md        ← Soluciones Docker (NUEVO)
+  ├─ README.md                        ← Documentación completa
+  ├─ TECHNICAL_NOTES.md               ← Investigación técnica
+  ├─ ADVANCED_N8N_INTEGRATION.md      ← Integración n8n
+  ├─ DEPLOYMENT.md                    ← Despliegue en prod
+  ├─ COMPLETION_REPORT.txt            ← Reporte
+  ├─ PROJECT_SUMMARY.md               ← Sumario
+  ├─ GIT_SETUP.md                     ← Git/GitHub
+  └─ INDEX.md                         ← Índice
+  ├─ TECHNICAL_NOTES.md
+  ├─ ADVANCED_N8N_INTEGRATION.md
+  ├─ DEPLOYMENT.md
+  ├─ PROJECT_SUMMARY.md
+  ├─ GIT_SETUP.md
+  └─ INDEX.md
+
+CÓDIGO (8):
+  ├─ scraper.js
+  ├─ package.json
+  ├─ Dockerfile
+  ├─ docker-compose.yml
+  ├─ .env.example
+  ├─ .gitignore
+  ├─ .dockerignore
+  └─ COMPLETION_REPORT.txt (este archivo)
+
+SCRIPTS (5):
+  ├─ build-and-run.sh
+  ├─ build-and-run.ps1
+  ├─ run-scraper.sh
+  ├─ batch_scraper.py
+  └─ verify-setup.sh
+
+EJEMPLOS (2):
+  ├─ example_result.json
+  └─ n8n-workflow-example.json
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 POR DÓNDE EMPEZAR:
+
+¿PRIMERA VEZ?
+  → Lee QUICK_START.md (5 min) → docker build && docker run
+
+¿INTEGRACIÓN CON N8N?
+  → Lee ADVANCED_N8N_INTEGRATION.md → n8n-workflow-example.json
+
+¿DESPLIEGUE PRODUCCIÓN?
+  → Lee DEPLOYMENT.md → selecciona tu ambiente
+
+¿DETALLES TÉCNICOS?
+  → Lee TECHNICAL_NOTES.md → scraper.js
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ VERIFICAR QUE FUNCIONA:
+
+1. Tienes Docker instalado:
+   $ docker --version
+
+2. Construir imagen:
+   $ docker build -t opac-univalle-scraper .
+
+3. Ejecutar búsqueda:
+   $ docker run --rm \
+     -e SEARCH_QUERY="calculo" \
+     -v ./data:/data \
+     opac-univalle-scraper
+
+4. Ver resultados:
+   $ cat ./data/results.json
+
+═══════════════════════════════════════════════════════════════════════════
+
+📖 DOCUMENTACIÓN POR PRIORIDAD:
+
+🔴 OBLIGATORIO (primero):
+   1. Este archivo (30 segundos)
+   2. QUICK_START.md (5 minutos)
+   3. Ejecutar docker run (2 minutos)
+
+🟡 RECOMENDADO (después):
+   4. README.md (20 minutos)
+   5. Ver example_result.json (5 minutos)
+   6. Explorar ./data/results.json (5 minutos)
+
+🟢 REFERENCIA (cuando necesites):
+   7. TECHNICAL_NOTES.md (para entender cómo funciona)
+   8. DEPLOYMENT.md (para producción)
+   9. scraper.js (para modificar código)
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 TIPS:
+
+✓ Todos los archivos .md se ven mejor en GitHub/editor
+✓ El archivo .env.example tiene TODAS las opciones disponibles
+✓ Ver START_HERE.txt para sumario completo
+✓ Ver COMPLETION_REPORT.txt para reporte de entrega
+✓ Ver INDEX.md para buscar por tema
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 REQUISITOS MÍNIMOS:
+
+- Docker 20.10+ (recomendado)
+  O Node.js 18+ (para ejecutar localmente)
+- 2GB RAM
+- Conexión a opac.univalle.edu.co
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎓 PRÓXIMOS PASOS:
+
+1. Lee QUICK_START.md
+2. Ejecuta: docker build -t opac-univalle-scraper .
+3. Ejecuta: docker run --rm -e SEARCH_QUERY="calculo" -v ./data:/data opac-univalle-scraper
+4. Lee README.md para más opciones
+5. ¡Disfruta del proyecto! 🚀
+
+═══════════════════════════════════════════════════════════════════════════
+
+¿PREGUNTAS?
+
+- Troubleshooting → README.md sección "Troubleshooting"
+- Técnica → TECHNICAL_NOTES.md
+- n8n → ADVANCED_N8N_INTEGRATION.md
+- Despliegue → DEPLOYMENT.md
+- Búsqueda rápida → INDEX.md
+
+═══════════════════════════════════════════════════════════════════════════
+
+¡Listo para usar! 🎉
+
+Para más información: START_HERE.txt o COMPLETION_REPORT.txt

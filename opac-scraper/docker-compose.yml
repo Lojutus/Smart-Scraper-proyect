@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  opac-scraper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: opac-univalle-scraper
+    image: opac-univalle-scraper:latest
+    
+    # Environment variables
+    environment:
+      # Required: Search query
+      - SEARCH_QUERY=${SEARCH_QUERY:-calculo}
+      
+      # Output configuration
+      - OUTPUT_PATH=/data/results.json
+      
+      # Optional: n8n webhook URL to POST results
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL:-}
+      
+      # Scraping configuration
+      - MAX_PAGES=${MAX_PAGES:-3}
+      - HEADLESS=${HEADLESS:-true}
+      - TIMEZONE=${TIMEZONE:-America/Bogota}
+      - RATE_LIMIT_MS=${RATE_LIMIT_MS:-1500}
+      - NAVIGATION_TIMEOUT=${NAVIGATION_TIMEOUT:-30000}
+      - WAIT_SELECTOR_TIMEOUT=${WAIT_SELECTOR_TIMEOUT:-20000}
+      
+      # Optional: custom User-Agent
+      - USER_AGENT=${USER_AGENT:-}
+    
+    # Port mapping for API access
+    ports:
+      - "3000:3000"
+    
+    # Volume for data persistence
+    volumes:
+      - ./data:/data
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Keep container running for debugging if needed
+    stdin_open: false
+    tty: false
+
+  # Optional: n8n service for integration example
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - SCRAPER_URL=http://opac-scraper:3000/search
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - opac-scraper
+    profiles:
+      - debug
+
+volumes:
+  n8n_data:
+    driver: local
+
+networks:
+  default:
+    name: opac-network
+    driver: bridge

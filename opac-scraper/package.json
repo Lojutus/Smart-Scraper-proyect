@@ -1,0 +1,27 @@
+{
+  "name": "opac-univalle-scraper",
+  "version": "1.0.0",
+  "description": "Automatizador de búsquedas en OPAC Universidad del Valle usando Playwright",
+  "main": "scraper.js",
+  "scripts": {
+    "start": "node scraper.js",
+    "dev": "HEADLESS=false node scraper.js",
+    "test": "node scraper.js --test"
+  },
+  "keywords": [
+    "opac",
+    "scraper",
+    "playwright",
+    "univalle"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.40.0",
+    "axios": "^1.6.0",
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

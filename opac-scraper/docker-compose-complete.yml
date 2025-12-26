@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  opac-complete:
+    build:
+      context: .
+      dockerfile: Dockerfile.complete
+    container_name: opac-univalle-complete
+    ports:
+      - "3000:3000"  # Scraper API
+      - "5678:5678"  # n8n UI
+    environment:
+      - NODE_ENV=production
+      - TIMEZONE=America/Bogota
+      - HEADLESS=true
+      - PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+      - SCRAPER_MODE=api
+      - PORT=3000
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_HOST=0.0.0.0
+      - N8N_WEBHOOK_URL=http://localhost:5678/
+      - N8N_ENCRYPTION_KEY=test_encryption_key_change_in_production
+      # Add your OpenAI key here:
+      # - OPENAI_API_KEY=sk-your-key-here
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+      - ./data:/data
+      - ./n8n-study-plan-builder-workflow.json:/app/n8n-study-plan-builder-workflow.json
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - opac-network
+
+networks:
+  opac-network:
+    driver: bridge

@@ -1,0 +1,396 @@
+{
+  "name": "Study Plan Builder - Fixed",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        432
+      ],
+      "id": "9e66ebde-00be-447d-89a6-ddf58b9171dd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-5-NANO"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Eres un asistente académico.\nTu tarea es generar títulos de libros REALES y ACADÉMICOS\nque sirvan para estudiar el tema solicitado por el usuario.\n\nReglas estrictas:\n- NO inventes nombres fantasiosos.\n- Prioriza libros universitarios, manuales técnicos y libros clasicos.\n\n- Los títulos deben poder existir en una biblioteca real.\n- NO expliques los libros.\n- NO incluyas autores ni años.\n- NO uses formato JSON.\n- Responde SOLO con texto plano.\n- Evita títulos excesivamente genéricos si existen alternativas más específicas.\n- procura que los titulos esten en español \n\nFormato de salida obligatorio:\n- Un título de libro por línea\n- Máximo 10 libros\n- Sin numeración\n- Sin viñetas\n- Sin texto adicional\n"
+            },
+            {
+              "content": "={{ $json.Peticion }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2928,
+        448
+      ],
+      "id": "042c3318-b562-47a7-a13e-753d9df01727",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "h5DijLUCnFB3nWNY",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener todos los items de entrada\nconst items = $input.all();\n\n// Tomamos el primero (OpenAI devuelve 1 item)\nconst aiResponse = items[0].json;\n\n// Acceder al texto real generado por el modelo\nconst text =\n  aiResponse.output?.[0]\n    ?.content?.[0]\n    ?.text || '';\n\n// Separar por líneas\nconst titles = text\n  .split('\\n')\n  .map(t => t.trim())\n  .filter(t => t.length > 0);\n\n// Convertir cada título en un item independiente\nreturn titles.map(title => ({\n  json: {\n    book_title: title\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3296,
+        480
+      ],
+      "id": "46014292-1728-4d6b-a024-0c5b84399fa5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $json.book_title }}\",\n  \"max_pages\": 1,\n  \"debug\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3552,
+        496
+      ],
+      "id": "79928ba5-c39c-4b09-9661-a14a03df8015",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const books = [];\n\n// Recorremos TODOS los items del HTTP Request\nfor (const item of $input.all()) {\n  const data = item.json;\n\n  if (Array.isArray(data.results)) {\n    for (const book of data.results) {\n      if (book.title) {\n        books.push({\n          title: book.title.trim(),\n          authors: (book.authors || book.author || 'Autor desconocido').trim(),\n        });\n      }\n    }\n  }\n}\n\n// Eliminar duplicados (title + authors)\nconst uniqueBooksMap = new Map();\n\nfor (const book of books) {\n  const key = `${book.title}__${book.authors}`;\n  if (!uniqueBooksMap.has(key)) {\n    uniqueBooksMap.set(key, book);\n  }\n}\n\n// Límite dinámico desde nodo \"Edit Fields\"\nconst limit = $('Edit Fields').first().json['Libros para analizar'] || 20;\n\nconst uniqueBooks = Array.from(uniqueBooksMap.values()).slice(0, limit);\n\n// 🔥 CONVERTIR A TEXTO PLANO (ahorrador de tokens)\nconst booksText = uniqueBooks\n  .map((b, i) => `${i + 1}. ${b.title} — ${b.authors}`)\n  .join('\\n');\n\n// ✅ RETURN CORRECTO (1 solo item)\nreturn [\n  {\n    json: {\n      books_text: booksText,\n      books_count: uniqueBooks.length\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3776,
+        528
+      ],
+      "id": "f0703616-908c-42c6-a963-250dc7f7cf2d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:3000/health",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3440,
+        848
+      ],
+      "id": "2cd8a097-d313-4fff-8b73-eb9e0f08ab57",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "51c36833-10d6-4b5d-b4b5-bb0be8e46865",
+              "name": "Peticion",
+              "value": "Quiero estudiar cálculo diferencial e integral a nivel universitario.",
+              "type": "string"
+            },
+            {
+              "id": "c04adb0a-07a9-433a-8f5c-a7f2c174e8b4",
+              "name": "Libros para analizar",
+              "value": 14,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2672,
+        464
+      ],
+      "id": "5e1cf347-4eba-4329-8943-8fd2064bd35d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "## Informacion\nEn este campo se deben de digitar la informacion pertinente al usuario"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2608,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "c946f9c4-0595-482c-b205-82f476c326cb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-5-NANO"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an expert university curriculum designer and academic advisor.\n\nYour task is to design high-quality, structured study plans using ONLY the books provided.\nYou must assume the role of a professor creating a syllabus for self-study.\n\nYou are responsible for:\n- Selecting which books are most relevant\n- Organizing them pedagogically\n- Ignoring books that are not useful for learning the topic\n- The user will not be able to respond, so don't ask them anything.\nDo NOT invent books.\nDo NOT assume access to materials not listed.\n"
+            },
+            {
+              "content": "=A student wants to learn the following topic:\n\n{{ $('Edit Fields').first().json.Peticion }}\n\nThe following books are available in the university library.\nEach book includes title and authors.\n\nBOOK LIST:\n\n{{ $json.books_text }}\nYour task:\n\n1. Select the most relevant books for studying the topic.\n2. Organize a complete 8-week study plan.\n3. Assign readings to specific weeks.\n4. Define learning objectives for each week.\n5. Ensure a logical progression from basic concepts to advanced topics.\n\nOUTPUT FORMAT (MANDATORY):\nIt returns a text in the language the user requests, with the relevant curriculum.\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        4016,
+        512
+      ],
+      "id": "99c26767-bfb7-4f89-a06a-17efacf13928",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "h5DijLUCnFB3nWNY",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Prueba de salud de la API"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3136,
+        816
+      ],
+      "typeVersion": 1,
+      "id": "6f2bb702-3ea8-4b59-84ab-33642b02bcfa",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Solicitud a La API"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3136,
+        1072
+      ],
+      "typeVersion": 1,
+      "id": "c96a823f-86c1-4f02-a52d-90ae0b00aa4f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "output[0].content[0].text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        4400,
+        496
+      ],
+      "id": "40ba53fb-46c3-4dfe-be46-48f64226e31a",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "content": "## Respuesta final \n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4400,
+        288
+      ],
+      "typeVersion": 1,
+      "id": "eba7e1ee-9455-4afd-8fb7-71855c0c924f",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"machine learning\",\n  \"max_pages\": 1,\n  \"debug\": false\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3456,
+        1104
+      ],
+      "id": "97b7bb48-97b5-4dd8-b88b-934bcb9d454f",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const books = [];\n\n// Recorremos TODOS los items del HTTP Request\nfor (const item of $input.all()) {\n  const data = item.json;\n\n  if (Array.isArray(data.results)) {\n    for (const book of data.results) {\n      if (book.title) {\n        books.push({\n          title: book.title.trim(),\n          authors: (book.authors || book.author || 'Autor desconocido').trim(),\n        });\n      }\n    }\n  }\n}\n\n// Eliminar duplicados (title + authors)\nconst uniqueBooksMap = new Map();\n\nfor (const book of books) {\n  const key = `${book.title}__${book.authors}`;\n  if (!uniqueBooksMap.has(key)) {\n    uniqueBooksMap.set(key, book);\n  }\n}\n\n\nconst limit = 10;\n\nconst uniqueBooks = Array.from(uniqueBooksMap.values()).slice(0, limit);\n\n// 🔥 CONVERTIR A TEXTO PLANO (ahorrador de tokens)\nconst booksText = uniqueBooks\n  .map((b, i) => `${i + 1}. ${b.title} — ${b.authors}`)\n  .join('\\n');\n\n// ✅ RETURN CORRECTO (1 solo item)\nreturn [\n  {\n    json: {\n      books_text: booksText,\n      books_count: uniqueBooks.length\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3712,
+        1104
+      ],
+      "id": "bffa404c-a6a2-46f8-af86-b756fa51dc2c",
+      "name": "Code in JavaScript2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "30f6d366-9587-4312-9f8c-e529c44b1cdc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cf8f7f2d3163a3784891ab171eca48053835705fa4c2b6198a724a7683f6db2e"
+  },
+  "id": "n6zvC0UKZOzFFwZH",
+  "tags": []
+}
