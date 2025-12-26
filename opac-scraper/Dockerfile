@@ -2,7 +2,7 @@
 # Uses the official Playwright Docker image which includes Node.js and browsers
 # See: https://playwright.dev/docs/docker
 
-FROM mcr.microsoft.com/playwright:v1.40.0-jammy
+FROM mcr.microsoft.com/playwright:v1.57.0-jammy
 
 # Set working directory
 WORKDIR /app
@@ -44,3 +44,4 @@ EXPOSE 3000
 
 # Default command starts the API server
 CMD ["node", "scraper-api.js"]
+
